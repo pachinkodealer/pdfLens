@@ -406,19 +406,103 @@
   </div>
 </section>
 
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="section-inner">
+    <div class="section-label">Get Started</div>
+    <h2 class="section-title">Three ways to run pdfLens</h2>
+    <p class="section-sub">Pick the option that works for you — no build tools or experience required.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1.5rem; margin-top:2.5rem;">
+
+      <!-- Option 1: Windows one-click -->
+      <div class="feature-card" style="border-color:var(--accent);">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <div class="feature-icon" style="background:rgba(74,144,217,0.2); font-size:1.4rem;">🖥️</div>
+          <div>
+            <div style="font-size:0.7rem; font-weight:700; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase;">Easiest — Windows</div>
+            <h3 style="margin:0;">One-Click Launcher</h3>
+          </div>
+        </div>
+        <p style="font-size:0.875rem; color:var(--muted); margin-bottom:1.25rem;">
+          Requires Python 3.x installed. Download the repo, add your API key to <code style="background:var(--bg2); padding:1px 5px; border-radius:4px;">.env</code>, and double-click.
+        </p>
+        <ol style="font-size:0.82rem; color:var(--muted); padding-left:1.1rem; line-height:2;">
+          <li>Download ZIP from GitHub</li>
+          <li>Unzip anywhere</li>
+          <li>Add OpenAI key to <code style="background:var(--bg2); padding:1px 4px; border-radius:3px;">.env</code></li>
+          <li>Double-click <strong style="color:var(--text);">start.bat</strong></li>
+        </ol>
+        <div style="margin-top:1.25rem; background:var(--bg2); border-radius:8px; padding:0.75rem 1rem; font-family:monospace; font-size:0.8rem; color:#a8d8a8;">
+          → Browser opens automatically at localhost:8501
+        </div>
+      </div>
+
+      <!-- Option 2: Docker -->
+      <div class="feature-card">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <div class="feature-icon" style="font-size:1.4rem;">🐳</div>
+          <div>
+            <div style="font-size:0.7rem; font-weight:700; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase;">No Python Needed</div>
+            <h3 style="margin:0;">Docker</h3>
+          </div>
+        </div>
+        <p style="font-size:0.875rem; color:var(--muted); margin-bottom:1.25rem;">
+          Install <a href="https://www.docker.com/products/docker-desktop/" target="_blank">Docker Desktop</a> (one installer, free). Then two commands and you're running.
+        </p>
+        <ol style="font-size:0.82rem; color:var(--muted); padding-left:1.1rem; line-height:2;">
+          <li>Install Docker Desktop</li>
+          <li>Download &amp; unzip the repo</li>
+          <li>Add OpenAI key to <code style="background:var(--bg2); padding:1px 4px; border-radius:3px;">.env</code></li>
+          <li>Run the command below</li>
+        </ol>
+        <div style="margin-top:1.25rem; background:var(--bg2); border-radius:8px; padding:0.75rem 1rem; font-family:monospace; font-size:0.8rem; color:#a8d8a8;">
+          docker compose up --build
+        </div>
+      </div>
+
+      <!-- Option 3: Mac/Linux -->
+      <div class="feature-card">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <div class="feature-icon" style="font-size:1.4rem;">🍎</div>
+          <div>
+            <div style="font-size:0.7rem; font-weight:700; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase;">Mac / Linux</div>
+            <h3 style="margin:0;">Shell Script</h3>
+          </div>
+        </div>
+        <p style="font-size:0.875rem; color:var(--muted); margin-bottom:1.25rem;">
+          Requires Python 3.x. The script sets up a virtual environment, installs everything, and launches both services.
+        </p>
+        <ol style="font-size:0.82rem; color:var(--muted); padding-left:1.1rem; line-height:2;">
+          <li>Download &amp; unzip the repo</li>
+          <li>Add OpenAI key to <code style="background:var(--bg2); padding:1px 4px; border-radius:3px;">.env</code></li>
+          <li>Run the command below</li>
+        </ol>
+        <div style="margin-top:1.25rem; background:var(--bg2); border-radius:8px; padding:0.75rem 1rem; font-family:monospace; font-size:0.8rem; color:#a8d8a8;">
+          chmod +x start.sh &amp;&amp; ./start.sh
+        </div>
+      </div>
+
+    </div>
+
+    <div style="text-align:center; margin-top:3rem;">
+      <a href="https://github.com/idcommit/pdfLens/archive/refs/heads/main.zip" class="btn btn-primary" style="font-size:1rem; padding:0.9rem 2.2rem; margin-right:1rem;">
+        ⬇️ Download ZIP
+      </a>
+      <a href="https://github.com/idcommit/pdfLens" class="btn btn-outline" style="font-size:1rem; padding:0.9rem 2.2rem;">
+        ⭐ View on GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- CTA -->
 <section class="cta-section">
   <div class="section-inner">
-    <h2>Start extracting data today</h2>
-    <p>Clone the repo, add your OpenAI key, and run two commands.</p>
-    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.25rem 1.5rem; max-width:480px; margin:0 auto 2rem; text-align:left; font-family:monospace; font-size:0.875rem; color:#a8d8a8;">
-      <span style="color:var(--muted);"># Install &amp; run</span><br/>
-      py -m pip install --prefer-binary -r requirements.txt<br/><br/>
-      py -m uvicorn backend.api.main:app --reload<br/>
-      py -m streamlit run frontend/app.py
-    </div>
+    <h2>Open source. Free to use.</h2>
+    <p>Star the repo, open issues, or fork and build your own version.</p>
     <a href="https://github.com/idcommit/pdfLens" class="btn btn-primary" style="font-size:1rem; padding:0.9rem 2.2rem;">
-      ⭐ View on GitHub
+      ⭐ Star on GitHub
     </a>
   </div>
 </section>
