@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pdfLens — PDF to CSV Converter</title>
+  <meta name="description" content="Upload any PDF. Extract, classify, and export structured CSV data — powered by NLP and LLM intelligence." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --bg2:      #1a1a2e;
+      --bg3:      #16213e;
+      --accent:   #4a90d9;
+      --accent2:  #5cb85c;
+      --text:     #e8eaf0;
+      --muted:    #8892a4;
+      --border:   #2a2d3e;
+      --card:     #1e2130;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,17,23,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      font-size: 1.25rem; font-weight: 700;
+      color: var(--text);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { color: var(--muted); font-size: 0.9rem; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta {
+      background: var(--accent); color: #fff !important;
+      padding: 0.45rem 1.1rem; border-radius: 6px;
+      font-size: 0.875rem; font-weight: 600;
+    }
+    .nav-cta:hover { opacity: 0.88; text-decoration: none !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 88vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a2f4e 0%, var(--bg) 70%);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(74,144,217,0.12); border: 1px solid rgba(74,144,217,0.3);
+      color: var(--accent); border-radius: 100px;
+      padding: 0.3rem 1rem; font-size: 0.8rem; font-weight: 600;
+      margin-bottom: 1.5rem; letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 .accent { color: var(--accent); }
+    .hero p {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--muted); max-width: 560px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.75rem; border-radius: 8px;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── PIPELINE ── */
+    .pipeline {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; flex-wrap: wrap;
+      margin: 4rem auto 0; max-width: 820px;
+    }
+    .pipe-step {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem 1.25rem;
+      text-align: center; min-width: 110px;
+    }
+    .pipe-step .icon { font-size: 1.6rem; margin-bottom: 0.35rem; }
+    .pipe-step .label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+    .pipe-arrow {
+      color: var(--border); font-size: 1.3rem;
+      padding: 0 0.4rem; flex-shrink: 0;
+    }
+
+    /* ── SECTION ── */
+    section { padding: 5rem 2rem; }
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700; line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .section-sub { color: var(--muted); max-width: 520px; font-size: 1rem; }
+
+    /* ── FEATURES ── */
+    .features-bg { background: var(--bg2); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .feature-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.75rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: rgba(74,144,217,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 1rem;
+    }
+    .feature-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    .steps { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 3rem; }
+    .step {
+      display: flex; gap: 1.5rem; align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem;
+    }
+    .step-content h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .step-content p { font-size: 0.875rem; color: var(--muted); }
+
+    /* ── STACK ── */
+    .stack-bg { background: var(--bg3); }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem; margin-top: 2.5rem;
+    }
+    .stack-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.25rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .stack-item .s-icon { font-size: 1.5rem; }
+    .stack-item .s-label { font-size: 0.75rem; color: var(--muted); }
+    .stack-item .s-name { font-size: 0.9rem; font-weight: 600; }
+
+    /* ── DOC TYPES ── */
+    .doc-types {
+      display: flex; flex-wrap: wrap; gap: 0.75rem;
+      margin-top: 2rem;
+    }
+    .doc-tag {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.6rem 1.1rem;
+      font-size: 0.875rem; font-weight: 500;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      background: radial-gradient(ellipse 70% 80% at 50% 100%, #1a2f4e 0%, var(--bg) 70%);
+    }
+    .cta-section h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 1rem; }
+    .cta-section p { color: var(--muted); margin-bottom: 2rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem; text-align: center;
+      color: var(--muted); font-size: 0.8rem;
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .pipe-arrow { display: none; }
+      .pipeline { gap: 0.5rem; }
+      .step { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">📄 pdf<span>Lens</span></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#stack">Stack</a>
+    <a href="https://github.com/idcommit/pdfLens" class="nav-cta">View on GitHub</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">⚡ Powered by LLM + NLP</div>
+  <h1>Turn any <span class="accent">PDF</span><br/>into clean <span class="accent">CSV</span></h1>
+  <p>Upload a PDF — invoice, policy doc, financial report, or any form. pdfLens extracts, classifies, and structures the data automatically.</p>
+  <div class="hero-btns">
+    <a href="https://github.com/idcommit/pdfLens" class="btn btn-primary">
+      ⭐ Get Started on GitHub
+    </a>
+    <a href="#how-it-works" class="btn btn-outline">See How It Works</a>
+  </div>
+
+  <div class="pipeline">
+    <div class="pipe-step"><div class="icon">📄</div><div class="label">Upload PDF</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">🔍</div><div class="label">Extract</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">🏷️</div><div class="label">Classify</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">🧠</div><div class="label">Structure</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="icon">📊</div><div class="label">Export CSV</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-bg" id="features">
+  <div class="section-inner">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">Everything you need to unlock PDF data</h2>
+    <p class="section-sub">No manual copy-pasting. No brittle regex scripts. Just upload and export.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📐</div>
+        <h3>Table-First Extraction</h3>
+        <p>pdfplumber detects and extracts native tables from PDFs with pixel-perfect layout awareness. Headers are auto-detected and deduplicated.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>LLM Structuring Fallback</h3>
+        <p>When no tables exist, GPT reads the raw text and returns structured JSON — columns and rows — ready for CSV export. Works on any document type.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏷️</div>
+        <h3>Document Classification</h3>
+        <p>TF-IDF + Random Forest automatically identifies the document type — invoice, policy, financial report, form, or general — and adjusts the extraction strategy.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <h3>Natural Language Query</h3>
+        <p>Ask plain English questions about your extracted data. "What's the total amount?" or "How many line items are from 2024?" — answered instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📁</div>
+        <h3>Job History</h3>
+        <p>Process multiple PDFs in one session. Each file gets its own job with preview, export, and query — switch between them instantly in the sidebar.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⬇️</div>
+        <h3>One-Click CSV Export</h3>
+        <p>Download the structured data as a clean CSV with a single click. Files are also auto-saved to the exports directory on the server.</p>
+      </div>
+    </div>
+
+    <!-- Document types -->
+    <div style="margin-top: 3rem;">
+      <p style="font-size:0.875rem; color:var(--muted); margin-bottom:0.75rem;">Works with these document types:</p>
+      <div class="doc-types">
+        <div class="doc-tag">🧾 Invoices</div>
+        <div class="doc-tag">📋 Policy Documents</div>
+        <div class="doc-tag">📈 Financial Reports</div>
+        <div class="doc-tag">📊 Annual Reports</div>
+        <div class="doc-tag">📝 Application Forms</div>
+        <div class="doc-tag">📄 General Documents</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="section-inner" style="display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start;">
+    <div>
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">Five steps from PDF to structured data</h2>
+      <p class="section-sub">The pipeline runs automatically the moment you upload. No configuration required.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Upload</h3>
+          <p>Drag and drop any PDF into the Streamlit UI. The file is sent to the FastAPI backend as raw bytes.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>Extract</h3>
+          <p>pdfplumber parses every page for text and native tables. pypdf pulls document metadata (title, author, page count).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Classify</h3>
+          <p>A TF-IDF + Random Forest classifier identifies the document type and confidence score to guide structuring.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>Structure</h3>
+          <p>Tables are merged into a single DataFrame. If no tables exist, the LLM reads the text and returns structured JSON rows and columns.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h3>Export</h3>
+          <p>Preview the data in the UI, ask questions in natural language, and download a clean CSV with one click.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="stack-bg" id="stack">
+  <div class="section-inner">
+    <div class="section-label">Tech Stack</div>
+    <h2 class="section-title">Built on proven open-source tools</h2>
+
+    <div class="stack-grid">
+      <div class="stack-item">
+        <div class="s-icon">⚡</div>
+        <div><div class="s-name">FastAPI</div><div class="s-label">API Backend</div></div>
+      </div>
+      <div class="stack-item">
+        <div class="s-icon">🔎</div>
+        <div><div class="s-name">pdfplumber</div><div class="s-label">PDF Extraction</div></div>
+      </div>
+      <div class="stack-item">
+        <div class="s-icon">📖</div>
+        <div><div class="s-name">pypdf</div><div class="s-label">Metadata + Pages</div></div>
+      </div>
+      <div class="stack-item">
+        <div class="s-icon">🤖</div>
+        <div><div class="s-name">scikit-learn</div><div class="s-label">Doc Classification</div></div>
+      </div>
+      <div class="stack-item">
+        <div class="s-icon">🧠</div>
+        <div><div class="s-name">LangChain + GPT</div><div class="s-label">LLM Structuring</div></div>
+      </div>
+      <div class="stack-item">
+        <div class="s-icon">🐼</div>
+        <div><div class="s-name">Pandas</div><div class="s-label">Data Processing</div></div>
+      </div>
+      <div class="stack-item">
+        <div class="s-icon">🎈</div>
+        <div><div class="s-name">Streamlit</div><div class="s-label">Frontend UI</div></div>
+      </div>
+      <div class="stack-item">
+        <div class="s-icon">🐍</div>
+        <div><div class="s-name">Python 3.13</div><div class="s-label">Runtime</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-inner">
+    <h2>Start extracting data today</h2>
+    <p>Clone the repo, add your OpenAI key, and run two commands.</p>
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.25rem 1.5rem; max-width:480px; margin:0 auto 2rem; text-align:left; font-family:monospace; font-size:0.875rem; color:#a8d8a8;">
+      <span style="color:var(--muted);"># Install &amp; run</span><br/>
+      py -m pip install --prefer-binary -r requirements.txt<br/><br/>
+      py -m uvicorn backend.api.main:app --reload<br/>
+      py -m streamlit run frontend/app.py
+    </div>
+    <a href="https://github.com/idcommit/pdfLens" class="btn btn-primary" style="font-size:1rem; padding:0.9rem 2.2rem;">
+      ⭐ View on GitHub
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>
+    Built by <a href="https://github.com/idcommit">idcommit</a> ·
+    <a href="https://github.com/idcommit/pdfLens">GitHub</a> ·
+    Part of the <strong>dataLens</strong> suite
+  </p>
+</footer>
+
+</body>
+</html>
